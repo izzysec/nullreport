@@ -8,7 +8,10 @@
 #   docker build -t nullreport-frontend .
 
 # --- Stage 1: builder --------------------------------------------------------
-FROM node:22-alpine AS frontend-builder
+# Runs on the build machine's own platform: the output is plain static files,
+# the same for every target, so a multi-arch build never runs Node under
+# emulation (slow, and it has hung CI under QEMU).
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-builder
 
 WORKDIR /app
 
