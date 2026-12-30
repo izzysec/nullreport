@@ -1,0 +1,32 @@
+# Dependabot: weekly checks for dependency updates and security advisories
+# across every npm package in the repo. Opens PRs you can review and merge.
+# Grouped so you get one PR per project per week instead of a flood.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /nullreport-backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      backend-deps: { patterns: ["*"] }
+
+  - package-ecosystem: npm
+    directory: /nullreport-frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      frontend-deps: { patterns: ["*"] }
+
+  - package-ecosystem: npm
+    directory: /nullreport-templater
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      templater-deps: { patterns: ["*"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      actions: { patterns: ["*"] }

@@ -1,0 +1,15 @@
+{
+  "name": "nullreport-templater",
+  "version": "0.1.0",
+  "description": "Minimal DOCX templater for NullReport",
+  "main": "index.js",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "node-html-parser": "^7.0.2"
+  }
+}

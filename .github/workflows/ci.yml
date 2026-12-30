@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nullreport-backend
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nullreport-backend/package-lock.json
+      # Backend depends on the templater via file:../nullreport-templater, which
+      # links the folder but not its own deps (node-html-parser, jszip). The
+      # export tests load the real templater, so install those too. The Docker
+      # image build already does this; this mirrors it for CI.
+      - name: Install templater deps
+        run: npm ci
+        working-directory: nullreport-templater
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm test
+
+  templater:
+    name: Templater tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nullreport-templater
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nullreport-templater/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  frontend:
+    name: Frontend tests + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nullreport-frontend
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nullreport-frontend/package-lock.json
+      - run: npm ci
+      # Advisory: the app has pre-existing lint findings, so don't block CI on
+      # them, but run lint every build so its output (and any new issues) is
+      # visible. Drop continue-on-error once the backlog is cleared to enforce.
+      - run: npm run lint
+        continue-on-error: true
+      - run: npm test
+      - run: npm run build
+
+  installer:
+    name: Install scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      # The one-liner pipes these into plain `sh`, so keep them POSIX.
+      # shellcheck ships on the ubuntu runners.
+      - run: sh -n install.sh && sh -n update.sh
+      - run: shellcheck -s sh install.sh update.sh

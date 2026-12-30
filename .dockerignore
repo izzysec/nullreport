@@ -1,0 +1,49 @@
+# Root-level .dockerignore. Applies to all builds whose context is the repo
+# root (currently just the backend image, which needs the templater sibling).
+#
+# Sub-project .dockerignore files in nullreport-frontend/ etc. are used by
+# builds whose context is that subfolder.
+
+# Never ship dependencies. Each image runs `npm ci` to install fresh.
+**/node_modules
+
+# Local secrets and runtime data.
+**/.env
+**/.env.local
+**/*.pem
+**/*.local.txt
+**/*.db
+**/data/
+
+# Build outputs (each image rebuilds from source).
+**/dist/
+**/build/
+**/.vite/
+**/.next/
+
+# Test artifacts and dev-only files.
+**/test/
+**/*.test.js
+**/*.test.jsx
+**/__tests__/
+**/TODO.md
+
+# Prisma generated client, regenerated inside the image.
+**/generated/prisma
+
+# IDE / OS noise.
+**/.DS_Store
+**/.vscode/
+**/.idea/
+
+# Git metadata is huge and unnecessary inside images.
+.git/
+.gitignore
+.github/
+
+# Folders that aren't part of the app images.
+docs/
+scripts/
+
+# Editor / project metadata at the repo root.
+.claude/

@@ -1,0 +1,166 @@
+// NullReport Database Schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USER - Authentication & Authorization
+// ============================================
+model User {
+  id                 String   @id @default(uuid())
+  username           String   @unique
+  password           String   // bcrypt hashed
+  name               String
+  role               String   @default("admin") // admin | editor | viewer
+  mustChangePassword Boolean  @default(true)
+  sessionVersion     Int      @default(0)       // incremented on login, used to enforce concurrent session limit
+  mcpTokenVersion    Int      @default(0)       // bumped to issue/revoke the user's MCP token (revocation without a table)
+  settings           String   @default("{}") // JSON: user preferences & finding field config
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // Relations
+  reports          Report[]
+  assignedReports  Report[]          @relation("ReportAssignees")
+  findingTemplates FindingTemplate[]
+  reportTemplates  ReportTemplate[]
+  comments         Comment[]
+  activityEvents   ActivityEvent[]
+}
+
+// ============================================
+// REPORT - Main pentest report
+// ============================================
+model Report {
+  id         String   @id @default(uuid())
+  title      String
+  clientName String
+  status     String   @default("draft") // draft | review | complete
+  metadata   String   @default("{}") // JSON: custom fields from frontend
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  createdBy  String
+  user       User            @relation(fields: [createdBy], references: [id])
+  assignees  User[]          @relation("ReportAssignees")
+  templateId String?
+  template   ReportTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  sections       Section[]
+  findings       Finding[]
+  comments       Comment[]
+  activityEvents ActivityEvent[]
+}
+
+// ============================================
+// SECTION - Report content sections (TipTap)
+// ============================================
+model Section {
+  id        String   @id @default(uuid())
+  title     String   // "Executive Summary", "Scope", etc.
+  content   String   @default("") // TipTap HTML content
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+// ============================================
+// FINDING - Vulnerabilities in a report
+// ============================================
+model Finding {
+  id         String   @id @default(uuid())
+  title      String
+  severity   String   // critical | high | medium | low | info
+  cvssScore  String?  // "9.8"
+  cvssVector String?  // "CVSS:3.1/AV:N/AC:L/..."
+  order      Int      @default(0)
+  content    String   @default("{}") // JSON: { description, details, impact, remediation, customFields, hiddenFields }
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+// ============================================
+// FINDING TEMPLATE - Reusable finding templates
+// ============================================
+model FindingTemplate {
+  id          String   @id @default(uuid())
+  title       String   // "SQL Injection", "XSS", etc.
+  category    String   // "Injection", "XSS", "Authentication", etc.
+  description String   @default("") // Short description for list view
+  content     String   @default("{}") // JSON: { description, details, impact, remediation } - default values
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  createdBy String
+  user      User   @relation(fields: [createdBy], references: [id])
+}
+
+// ============================================
+// REPORT TEMPLATE - DOCX templates for export
+// ============================================
+model ReportTemplate {
+  id          String   @id @default(uuid())
+  title       String   // "Standard Pentest Report", etc.
+  description String   @default("")
+  filePath    String   // Path to DOCX file in /data/templates/
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  createdBy String
+  user      User     @relation(fields: [createdBy], references: [id])
+  reports   Report[]
+}
+
+// ============================================
+// COMMENT - Review comments on sections/findings
+// ============================================
+model Comment {
+  id         String   @id @default(uuid())
+  reportId   String
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  targetType String   // "section" or "finding"
+  targetId   String   // ID of the section or finding
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  text       String
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ============================================
+// ACTIVITY EVENT - Per-report change log
+// ============================================
+model ActivityEvent {
+  id         String   @id @default(uuid())
+  reportId   String
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName  String   @default("Unknown") // snapshot — survives user deletion
+  action     String   // "finding.created", "report.status_changed", etc.
+  targetType String   // "finding" | "section" | "report" | "comment"
+  targetId   String?
+  targetName String?  // snapshot of title at time of event
+  meta       String   @default("{}") // JSON for extra context
+  createdAt  DateTime @default(now())
+
+  @@index([reportId, createdAt(sort: Desc)])
+}

@@ -1,0 +1,153 @@
+name: Publish
+
+# Builds the backend and frontend images (linux/amd64 + linux/arm64), pushes
+# them to GitHub Container Registry, and creates the GitHub Release that the
+# in-app update check reads (GET /repos/<owner>/<repo>/releases/latest).
+#
+# Triggers:
+#   - pushing a tag like v1.2.3      -> :1.2.3 + :latest, and a GitHub Release
+#   - pushing a tag like v1.3.0-rc.1 -> :1.3.0-rc.1 only, and a pre-release
+#   - manual "Run workflow" on a tag -> same as pushing that tag (re-publish)
+#   - manual "Run workflow" on main  -> :edge only, no release
+#
+# Images: ghcr.io/<owner>/nullreport-backend and ghcr.io/<owner>/nullreport-frontend.
+# After the first run, check that both packages are Public:
+# GitHub → profile → Packages → <package> → Package settings → Change visibility.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Gate publishing on the test suites. A red commit must never become a
+  # published :latest tag, which every installer pulls immediately. (ci.yml runs
+  # on PRs and main but NOT on tag pushes, so without this a tag could publish
+  # untested code.)
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # Backend export tests load the real templater (file:../nullreport-templater),
+      # so its deps must be present first.
+      - name: Templater deps
+        run: npm ci
+        working-directory: nullreport-templater
+      - name: Backend tests
+        run: npm ci && npx prisma generate && npm test
+        working-directory: nullreport-backend
+      - name: Templater tests
+        run: npm test
+        working-directory: nullreport-templater
+      - name: Frontend tests
+        run: npm ci && npm test
+        working-directory: nullreport-frontend
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # The backend builds from the repo root so its Dockerfile can COPY the
+          # sibling nullreport-templater/ folder.
+          - name: nullreport-backend
+            context: .
+            file: nullreport-backend/Dockerfile
+          - name: nullreport-frontend
+            context: ./nullreport-frontend
+            file: nullreport-frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      # QEMU lets the amd64 runner cross-build arm64 images so the published
+      # images run on Apple Silicon Macs and arm64 servers (Graviton, Pi), not
+      # just x86. Without it, arm64 users get "no matching manifest".
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # ghcr.io requires a lowercase owner. A tag push publishes the version and
+      # (unless it is a pre-release like 1.3.0-rc.1) :latest; a manual run on a
+      # branch publishes :edge.
+      - name: Compute image tags
+        id: meta
+        env:
+          OWNER: ${{ github.repository_owner }}
+          IMAGE: ${{ matrix.name }}
+        run: |
+          owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          ref="ghcr.io/$owner/$IMAGE"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+            tags="$ref:$version"
+            case "$version" in
+              *-*) ;;
+              *) tags="$tags,$ref:latest" ;;
+            esac
+          else
+            version="edge"
+            tags="$ref:edge"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+      - name: Build & push ${{ matrix.name }}
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # Stamped into the backend image and surfaced by GET /api/version.
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.version }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  # Create the GitHub Release for the tag on this repo, after both images are
+  # published, so the update prompt never points at an image that isn't there.
+  release:
+    needs: images
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            exit 0
+          fi
+          case "$TAG" in
+            *-*) set -- --prerelease ;;
+            *) set -- ;;
+          esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "NullReport $TAG" --generate-notes "$@"

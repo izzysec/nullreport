@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+.env.tmp
+*.pem
+*.local.txt
+
+# Database
+*.db
+*.db-journal
+
+# Generated (Prisma client - regenerated via npm run db:generate)
+nullreport-backend/src/generated/
+
+# User data (uploads, templates, DB data dir)
+data/
+
+# Build output
+dist/
+build/
+
+# Script output
+scripts/.*.docx
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Local AI tooling
+.claude/
+.superpowers/

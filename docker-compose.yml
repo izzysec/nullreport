@@ -1,0 +1,79 @@
+# NullReport: build-from-source Docker Compose.
+#
+# Builds the backend and frontend images from this checkout and runs them with
+# Postgres. To run the published images instead, use docker-compose.prod.yml
+# (or the one-line installer, see README.md).
+#
+# Usage:
+#   1) cp .env.docker.example .env
+#   2) edit .env (set JWT_SECRET and ENCRYPTION_KEY)
+#   3) docker compose up --build
+#   4) visit http://localhost:3000
+#
+# After pulling new code, re-run `docker compose up -d --build`.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nullreport}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nullreport}
+      POSTGRES_DB: ${POSTGRES_DB:-nullreport}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nullreport} -d ${POSTGRES_DB:-nullreport}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      # Build context is the REPO ROOT, not nullreport-backend/, so the
+      # Dockerfile can COPY the sibling nullreport-templater/ folder (which
+      # backend's package.json depends on via a relative file: URL).
+      context: .
+      dockerfile: nullreport-backend/Dockerfile
+    restart: unless-stopped
+    # Lets the backend reach services on the host (e.g. a local Ollama at
+    # host.docker.internal:11434). Docker Desktop provides this automatically;
+    # this mapping makes it work on Linux too.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Database
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nullreport}:${POSTGRES_PASSWORD:-nullreport}@db:5432/${POSTGRES_DB:-nullreport}
+      # Server
+      PORT: 4000
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      # Secrets: REQUIRED, set in .env
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      # Optional: pin the first-run admin password. If unset, a random one is
+      # generated and printed to the backend logs on first boot.
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+      # Frontend URL for CORS (nginx in front of the frontend exposes :3000)
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      DATA_DIR: /data
+    volumes:
+      # Persists uploaded images, DOCX templates and other app files across
+      # container restarts and image rebuilds.
+      - app-data:/data
+
+  frontend:
+    build:
+      context: ./nullreport-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  db-data:
+  app-data:
