@@ -32,7 +32,7 @@ export function decrypt(ciphertext) {
   // Check if it looks like an encrypted value (iv:authTag:data in hex)
   const parts = ciphertext.split(':')
   if (parts.length !== 3 || parts[0].length !== IV_LENGTH * 2) {
-    // Not encrypted — return as-is for backward compat
+    // Not encrypted: return as-is for backward compat
     return ciphertext
   }
 
@@ -49,7 +49,7 @@ export function decrypt(ciphertext) {
     decrypted += decipher.final('utf8')
     return decrypted
   } catch {
-    // Decryption failed — return as-is for backward compat
+    // Decryption failed: return as-is for backward compat
     return ciphertext
   }
 }

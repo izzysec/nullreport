@@ -17,7 +17,7 @@ let exportRoutes
 let DATA_DIR
 
 beforeAll(async () => {
-  // export.js reads DATA_DIR at module load — point it at a temp dir holding
+  // export.js reads DATA_DIR at module load, so point it at a temp dir holding
   // a real template file, then import.
   DATA_DIR = await fs.mkdtemp(path.join(os.tmpdir(), 'nullreport-export-test-'))
   await fs.mkdir(path.join(DATA_DIR, 'templates'), { recursive: true })

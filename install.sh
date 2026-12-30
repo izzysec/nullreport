@@ -9,7 +9,7 @@
 #   curl -fsSL …/install.sh | NULLREPORT_DIR=/opt/nullreport sh
 #   curl -fsSL …/install.sh | FRONTEND_PORT=8080 sh
 #   curl -fsSL …/install.sh | WITH_OLLAMA=1 sh            # bundle local AI, no prompt
-#   curl -fsSL …/install.sh | NULLREPORT_VERSION=1.2.0 sh # pin a release (default: latest)
+#   curl -fsSL …/install.sh | NULLREPORT_VERSION=2.0.0 sh # pin a release (default: latest)
 #
 # Windows: install Docker Desktop (it sets up WSL2), then run the same command
 # from a WSL (Ubuntu) terminal or Git Bash, not PowerShell.
@@ -74,7 +74,7 @@ case "$PORT" in ''|*[!0-9]*) die "FRONTEND_PORT must be a number (got '$PORT')."
 
 # A version pin becomes part of the image tag, so allow only tag characters.
 case "$VERSION" in
-  *[!0-9A-Za-z._-]*) die "NULLREPORT_VERSION must look like 1.2.0 or latest (got '$VERSION')." ;;
+  *[!0-9A-Za-z._-]*) die "NULLREPORT_VERSION must look like 2.0.0 or latest (got '$VERSION')." ;;
 esac
 VERSION=${VERSION#v}
 

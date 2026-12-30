@@ -124,11 +124,11 @@ function DesignSystem() {
       <section className="mb-10">
         <h2 className="text-sm font-medium text-text-muted-light mb-4 uppercase tracking-wide">Typography</h2>
         <div className="space-y-2">
-          <p className="text-2xl font-semibold text-text-light">Heading — Plus Jakarta Sans</p>
-          <p className="text-lg font-medium text-text-light">Subheading — Plus Jakarta Sans Medium</p>
-          <p className="text-base text-text-light">Body text — Plus Jakarta Sans Regular</p>
-          <p className="text-sm text-text-muted-light">Secondary text — Plus Jakarta Sans Muted</p>
-          <p className="text-sm font-mono text-lavender">Monospace — Fira Code</p>
+          <p className="text-2xl font-semibold text-text-light">Heading: Plus Jakarta Sans</p>
+          <p className="text-lg font-medium text-text-light">Subheading: Plus Jakarta Sans Medium</p>
+          <p className="text-base text-text-light">Body text: Plus Jakarta Sans Regular</p>
+          <p className="text-sm text-text-muted-light">Secondary text: Plus Jakarta Sans Muted</p>
+          <p className="text-sm font-mono text-lavender">Monospace: Fira Code</p>
         </div>
       </section>
     </div>

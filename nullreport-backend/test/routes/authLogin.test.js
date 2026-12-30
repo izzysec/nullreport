@@ -30,7 +30,7 @@ describe('POST /api/auth/login', () => {
     const res = await login(buildApp(prisma), { username: 'ghost', password: 'whatever' })
 
     expect(res.statusCode).toBe(401)
-    // No early return before hashing — otherwise a missing user answers faster
+    // No early return before hashing; otherwise a missing user answers faster
     // than a wrong password and leaks which usernames exist.
     expect(compareSpy).toHaveBeenCalled()
   })

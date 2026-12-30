@@ -130,7 +130,7 @@ function Settings() {
     { id: 'ai', label: 'AI', icon: AIIcon },
   ]
 
-  // A row with no name/label is a draft — keep it in the UI but exclude it
+  // A row with no name/label is a draft: keep it in the UI but exclude it
   // from the save so it can't make the whole list invalid and block edits.
   const named = (arr) => arr.filter(x => (x.label ?? x.name ?? '').toString().trim())
 
@@ -277,7 +277,7 @@ function Settings() {
       saveAiConfig(updated)
       loadModels()
     } catch (err) {
-      // Cancel / page-away aborts the fetch — not an error to surface.
+      // Cancel / page-away aborts the fetch, not an error to surface.
       if (err.name !== 'AbortError') setPullError(err.message || 'Download failed')
     } finally {
       pullAbortRef.current = null
@@ -358,7 +358,7 @@ function Settings() {
 
   // --- Clients ---
   // GET /clients already returns the union of the saved roster and any names
-  // used on reports, sorted — exactly the list we want to manage.
+  // used on reports, sorted: exactly the list we want to manage.
   const loadClients = useCallback(async () => {
     setClientsLoading(true)
     try {
@@ -1454,7 +1454,7 @@ function Settings() {
               >
                 <div className={`w-2 h-2 rounded-full ${aiConfig.provider === 'off' ? 'bg-lavender' : 'bg-border'}`} />
                 <span className="font-medium">Off</span>
-                <span className="text-xs text-text-muted/70">— no AI; hides the Generate button in the editor</span>
+                <span className="text-xs text-text-muted/70">No AI; hides the Generate button in the editor</span>
               </button>
 
               {/* Local Provider */}
@@ -1479,7 +1479,7 @@ function Settings() {
                   {aiConfig.provider === 'ollama' && (
                     <div className="space-y-3 pl-4 border-l-2 border-lavender/20">
                       <p className="text-xs text-text-muted">
-                        Runs entirely on your machine — nothing leaves your network. Make sure <a href="https://ollama.com/download" target="_blank" rel="noreferrer" className="text-lavender hover:underline">Ollama</a> is running, then download a model below.
+                        Runs entirely on your machine; nothing leaves your network. Make sure <a href="https://ollama.com/download" target="_blank" rel="noreferrer" className="text-lavender hover:underline">Ollama</a> is running, then download a model below.
                       </p>
 
                       <div>
@@ -1491,7 +1491,7 @@ function Settings() {
                           placeholder="http://host.docker.internal:11434"
                           className="w-full px-3 py-2 text-sm bg-bg border border-border rounded-lg text-text placeholder:text-text-muted/50 focus:outline-none focus:border-lavender"
                         />
-                        <p className="text-[11px] text-text-muted/70 mt-1">Use <code className="px-1 py-0.5 bg-hover rounded">host.docker.internal:11434</code> for an Ollama on your machine, or <code className="px-1 py-0.5 bg-hover rounded">ollama:11434</code> for the bundled one — not <code className="px-1 py-0.5 bg-hover rounded">localhost</code>.</p>
+                        <p className="text-[11px] text-text-muted/70 mt-1">Use <code className="px-1 py-0.5 bg-hover rounded">host.docker.internal:11434</code> for an Ollama on your machine, or <code className="px-1 py-0.5 bg-hover rounded">ollama:11434</code> for the bundled one, not <code className="px-1 py-0.5 bg-hover rounded">localhost</code>.</p>
                       </div>
 
                       <div>
@@ -1502,12 +1502,12 @@ function Settings() {
                           models={availableModels}
                           loading={modelsLoading}
                           error={modelsError}
-                          placeholder="No model yet — download one below"
+                          placeholder="No model yet. Download one below."
                           docsUrl="https://ollama.com/library"
                         />
                       </div>
 
-                      {/* Download a model — no terminal needed */}
+                      {/* Download a model, no terminal needed */}
                       <div className="bg-bg/60 border border-border rounded-lg p-3 space-y-2.5">
                         <p className="text-xs font-medium text-text">Download a model</p>
                         {pulling ? (
@@ -1749,7 +1749,7 @@ function McpAccessCard() {
         ) : (
           <div className="space-y-2 animate-fade-in">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-amber-400">Shown once — copy it now. Generating again invalidates it.</p>
+              <p className="text-xs text-amber-400">Shown once. Copy it now. Generating again invalidates it.</p>
               <button type="button" onClick={copyConfig}
                 className="shrink-0 px-3 py-1.5 bg-lavender text-white rounded-lg text-xs font-medium hover:bg-lavender-dark transition-colors">
                 {copied ? 'Copied' : 'Copy config'}
@@ -1836,7 +1836,7 @@ const EyeOffIcon = () => (
 )
 
 // Cloud provider (key + model). The model picker only appears once the key
-// is valid and the live model list loads — otherwise we guide the user to a
+// is valid and the live model list loads; otherwise we guide the user to a
 // valid key, with a link to where to create one.
 function CloudProviderConfig({ aiConfig, updateAiField, handleKeyFocus, handleKeySave, removeKey, availableModels, modelsLoading, modelsError, keyField, modelField, keyPlaceholder, modelPlaceholder, getKeyUrl, docsUrl }) {
   const hasModels = availableModels.length > 0
@@ -1921,7 +1921,7 @@ function ModelSelect({ value, onChange, models, loading, error, placeholder, doc
         {error && <p className="text-xs text-error mt-1">{error}</p>}
         <p className="text-[11px] text-text-muted/70 mt-1">
           {error ? 'Fix the key to load the list, or type a model name' : 'Type a model name'}
-          {docsUrl && <> — see the <a href={docsUrl} target="_blank" rel="noreferrer" className="text-lavender hover:underline">available models</a></>}.
+          {docsUrl && <>. See the <a href={docsUrl} target="_blank" rel="noreferrer" className="text-lavender hover:underline">available models</a></>}.
         </p>
       </div>
     )

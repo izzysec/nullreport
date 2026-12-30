@@ -61,7 +61,7 @@ export default async function aiRoutes(fastify) {
     }
   })
 
-  // POST /api/ai/ollama/pull — download an Ollama model, relaying the
+  // POST /api/ai/ollama/pull: download an Ollama model, relaying the
   // download progress (NDJSON) so the UI can show a progress bar. No terminal.
   fastify.post('/ai/ollama/pull', { preHandler: authenticate }, async (request, reply) => {
     const model = (request.body?.model || '').trim()
@@ -112,7 +112,7 @@ export default async function aiRoutes(fastify) {
         reply.raw.write(decoder.decode(value, { stream: true }))
       }
     } catch (err) {
-      // AbortError is expected on client disconnect — not a real failure.
+      // AbortError is expected on client disconnect, not a real failure.
       if (err.name !== 'AbortError') fastify.log.error(err, 'Ollama pull stream error')
     } finally {
       reply.raw.end()

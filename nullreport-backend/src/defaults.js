@@ -42,7 +42,7 @@ export const DEFAULT_REPORT_STATUSES = [
 export const DEFAULT_AI_CONFIG = {
   // Default to no AI so a fresh install doesn't pre-select an Ollama that isn't
   // running (which surfaces a confusing "fetch failed"). Default to Ollama ONLY
-  // when it's actually bundled — the bundled-Ollama compose override sets
+  // when it's actually bundled: the bundled-Ollama compose override sets
   // OLLAMA_URL, which is our signal that a local Ollama is present.
   provider: process.env.OLLAMA_URL ? 'ollama' : 'off',
   // host.docker.internal reaches a host install; the bundled-Ollama compose

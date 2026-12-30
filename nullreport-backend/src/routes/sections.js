@@ -156,7 +156,7 @@ export default async function sectionsRoutes(fastify) {
     if (title !== undefined && title.trim() !== existing.title) {
       logActivity(fastify.prisma, { reportId: request.params.reportId, actorId: request.user.id, action: 'section.renamed', targetType: 'section', targetId: section.id, targetName: section.title, meta: { oldName: existing.title } })
     }
-    // Body writes — one coalesced "edited" event per 30-min session.
+    // Body writes: one coalesced "edited" event per 30-min session.
     if (content !== undefined && content !== existing.content) {
       logActivity(fastify.prisma, { reportId: request.params.reportId, actorId: request.user.id, action: 'section.edited', targetType: 'section', targetId: section.id, targetName: section.title })
     }

@@ -46,7 +46,7 @@ Compose files at the repo root:
 
 | Folder | What it is |
 |--------|------------|
-| `nullreport-backend/` | Fastify API. Prisma schema and migrations in `prisma/`, default templates and demo content in `seed/`, Vitest tests in `test/` |
+| `nullreport-backend/` | Fastify API. Prisma schema and migrations in `prisma/`, the default DOCX templates in `seed/templates/`, first-run demo content in `src/lib/seedDemoTemplate.js`, Vitest tests in `test/` |
 | `nullreport-frontend/` | React + Vite + Tailwind single-page app. The editor is built on TipTap. `nginx.conf` is the container's web server config |
 | `nullreport-templater/` | The DOCX templating engine (JSZip + node-html-parser), with its own tests |
 | `docs/` | User documentation (this folder) |
@@ -87,8 +87,11 @@ through `nullreport-templater` against the report's DOCX template. Rich text fro
 
 AI drafting is optional. The backend calls the configured provider directly (Ollama, OpenAI,
 Anthropic, or Google Gemini) with the user's own API key; nothing is proxied through a third
-party. Keys are encrypted at rest with `ENCRYPTION_KEY`. The Ollama URL is checked before use so
-it can't be pointed at arbitrary internal hosts.
+party. Keys are encrypted at rest with `ENCRYPTION_KEY`. The Ollama URL must be a valid
+`http` or `https` URL. Pointing it at a private or internal address is allowed by default,
+because that is where Ollama usually runs. A hosted operator can set `OLLAMA_BLOCK_LINK_LOCAL=1`
+to also reject literal link-local addresses such as the cloud metadata IP; this is a best-effort
+check, so real isolation belongs in network egress rules.
 
 ## Real-time collaboration
 

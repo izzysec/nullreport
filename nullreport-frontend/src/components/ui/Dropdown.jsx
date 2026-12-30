@@ -20,7 +20,7 @@ function Dropdown({ icon, label, options, value, onChange, width = 'w-40', isOpe
   // The dropdown panel is positioned absolutely via portal+fixed against a
   // snapshot of the trigger's coordinates. If the user scrolls (or the
   // window resizes) those coordinates go stale and the panel drifts away
-  // from its trigger. Close on scroll/resize — standard menu behaviour.
+  // from its trigger. Close on scroll/resize, standard menu behaviour.
   useEffect(() => {
     if (!isOpen) return
     const close = () => onToggle()

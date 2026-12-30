@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { sanitizeRichText, sanitizeFieldMap, sanitizeCustomFields } from '../../src/lib/sanitizeRichText.js'
 
-describe('sanitizeRichText — strips dangerous markup', () => {
+describe('sanitizeRichText: strips dangerous markup', () => {
   it('drops a live <script> tag and its contents', () => {
     const out = sanitizeRichText('<p>hi</p><script>alert(document.cookie)</script>')
     expect(out).not.toContain('<script')
@@ -26,7 +26,7 @@ describe('sanitizeRichText — strips dangerous markup', () => {
   })
 })
 
-describe('sanitizeRichText — preserves legitimate rich text', () => {
+describe('sanitizeRichText: preserves legitimate rich text', () => {
   it('keeps headings, lists, tables, code blocks, links, images, colors', () => {
     const html = [
       '<h2>Title</h2>',
@@ -50,7 +50,7 @@ describe('sanitizeRichText — preserves legitimate rich text', () => {
   })
 })
 
-describe('sanitizeRichText — PRESERVES documented payloads (escaped text)', () => {
+describe('sanitizeRichText: PRESERVES documented payloads (escaped text)', () => {
   it('leaves an escaped <script> payload visible as literal text', () => {
     // What TipTap stores when a pentester types/code-blocks a payload.
     const html = '<p>PoC: &lt;script&gt;alert(document.cookie)&lt;/script&gt;</p>'

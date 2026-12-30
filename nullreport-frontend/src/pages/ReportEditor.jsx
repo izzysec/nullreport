@@ -512,7 +512,7 @@ function ReportEditor() {
   }
 
   // Returns a structured readiness checklist for the Export panel. Each
-  // item has a 'status' ('ok' | 'warn') and — when status is 'warn' —
+  // item has a 'status' ('ok' | 'warn') and, when status is 'warn',
   // a 'focus' payload the panel uses to jump-to-fix.
   const getExportReadiness = () => {
     const items = []
@@ -571,7 +571,7 @@ function ReportEditor() {
     }
 
     // Group empty fields by finding so the subtitle can name every one,
-    // e.g. "JWT Algorithm Confusion" · Description, Impact — not just the
+    // e.g. "JWT Algorithm Confusion" · Description, Impact, not just the
     // first. The label count and the subtitle must agree.
     const emptyByFinding = new Map() // findingId -> { findingId, title, fields:[label], firstFieldKey }
     let emptyFieldCount = 0
@@ -631,7 +631,7 @@ function ReportEditor() {
     return { items, passed, warn: warnItems.length, problemCount, total: items.length, ready: warnItems.length === 0 }
   }
 
-  // Manual flush — surfaced as the SaveIndicator's retry click when a
+  // Manual flush: surfaced as the SaveIndicator's retry click when a
   // save errors, and called before exports so the DOCX always reflects
   // the latest unsaved keystroke.
   const flushAllSaves = useCallback(() => {
@@ -640,7 +640,7 @@ function ReportEditor() {
     findingsFlushRef.current?.()
   }, [reportAutoSave])
 
-  // Readiness modal — only opens when there's something to review.
+  // Readiness modal: only opens when there's something to review.
   const [readinessOpen, setReadinessOpen] = useState(false)
 
   // Dropdown's "Export as DOCX" entry: check readiness first; if anything
@@ -687,7 +687,7 @@ function ReportEditor() {
     setExportDropdownOpen(false)
     try {
       await navigator.clipboard.writeText(syntax)
-      // Toast, not an in-dropdown label — the dropdown closes on click,
+      // Toast, not an in-dropdown label: the dropdown closes on click,
       // so a "Copied!" label there would never be seen.
       toast.success('Template syntax copied to clipboard')
     } catch (err) {
@@ -849,7 +849,7 @@ function ReportEditor() {
               )}
             </div>
 
-            {/* Save button removed in Phase 3 polish — autosave handles everything;
+            {/* Save button removed in Phase 3 polish: autosave handles everything;
                 the SaveIndicator above carries the full save story. */}
           </div>
         </div>
@@ -928,7 +928,7 @@ function ReportEditor() {
           )}
         </div>
 
-        {/* Export warning modal removed — replaced by ExportReadinessPanel
+        {/* Export warning modal removed, replaced by ExportReadinessPanel
             opened from the toolbar's Export button. Click-to-fix rows
             replace the "Cancel / Export Anyway" binary choice. */}
       </div>
@@ -1528,7 +1528,7 @@ function MetadataTab({ fields, addField, updateField, removeField, client, setCl
 
   return (
     <div className="space-y-4">
-      {/* Client, Template, Status, Assignees — 2×2 grid */}
+      {/* Client, Template, Status, Assignees: 2×2 grid */}
       <div className="grid grid-cols-2 gap-4">
         {/* Client */}
         <div className="bg-surface border border-border rounded-xl">
@@ -1643,7 +1643,7 @@ function MetadataTab({ fields, addField, updateField, removeField, client, setCl
                 className={`w-full flex items-center justify-between px-3 py-2 text-sm bg-bg border rounded-lg transition-colors ${isReadOnly ? 'cursor-default' : 'hover:border-lavender/50 cursor-pointer'} ${!templateId ? 'border-warning/50' : 'border-border'}`}
               >
                 <span className={templateId ? 'truncate text-text' : 'text-warning'}>
-                  {reportTemplates.find(t => t.id === templateId)?.title || 'Template deleted — select a new one'}
+                  {reportTemplates.find(t => t.id === templateId)?.title || 'Template deleted, select a new one'}
                 </span>
                 <svg className="w-3.5 h-3.5 text-text-muted flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -2483,7 +2483,7 @@ function FindingsTabSidebar({ findings, setFindings, reportId, findingFields, se
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                         </svg>
                       )}
-                      {/* Lock indicators — each user editing a field in this finding */}
+                      {/* Lock indicators: each user editing a field in this finding */}
                       {(() => {
                         const fields = getFieldsForFinding(finding)
                         const lockers = []

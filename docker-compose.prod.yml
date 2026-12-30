@@ -14,7 +14,7 @@
 #   4) visit http://localhost:3000
 #
 # NULLREPORT_VERSION picks the image tag: "latest" (the default) follows
-# releases, a version like 1.2.0 pins one.
+# releases, a version like 2.0.0 pins one.
 
 services:
   db:

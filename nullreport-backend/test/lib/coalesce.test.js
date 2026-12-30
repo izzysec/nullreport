@@ -23,7 +23,7 @@ describe('activity coalescing', () => {
   it('edit events coalesce PER FIELD (the field is part of the match key)', () => {
     expect(coalesceField('finding.edited', { field: 'Description' })).toBe('Description')
     expect(coalesceField('finding.edited', { field: 'Impact' })).toBe('Impact')
-    // value changes are not field-scoped — one stream per finding
+    // value changes are not field-scoped: one stream per finding
     expect(coalesceField('finding.cvss_changed', { from: '1', to: '2' })).toBe(null)
   })
 

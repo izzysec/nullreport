@@ -361,7 +361,7 @@ export function htmlToDocxParagraphs(html, context = {}) {
       }
 
       case 'ol': {
-        // Allocate a unique numId per <ol> so independent lists restart — but
+        // Allocate a unique numId per <ol> so independent lists restart, but
         // honor the `start` attribute, so a list continued after an interrupting
         // block (e.g. an image splits it into <ol>…<img><ol start="2">) keeps
         // counting (2, 3…) instead of restarting at 1.

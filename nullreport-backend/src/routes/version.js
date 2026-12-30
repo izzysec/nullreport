@@ -58,7 +58,7 @@ async function fetchLatest() {
         cache = { ...cache, at: now, ttl: TTL_FAIL_MS }
       }
     } catch {
-      // offline / air-gapped / timeout — keep last known, retry soon.
+      // offline / air-gapped / timeout: keep last known, retry soon.
       cache = { ...cache, at: now, ttl: TTL_FAIL_MS }
     } finally {
       clearTimeout(timer)

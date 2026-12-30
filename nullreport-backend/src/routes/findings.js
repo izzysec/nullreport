@@ -265,7 +265,7 @@ export default async function findingsRoutes(fastify) {
     }
 
     // Content/field writes (the actual writing). Logged as a single coalesced
-    // "edited" event per 30-min session, listing which fields were touched —
+    // "edited" event per 30-min session, listing which fields were touched,
     // so autosave doesn't spam the feed.
     const editedFields = []
     for (const [key, val] of Object.entries(safeFieldValues)) {

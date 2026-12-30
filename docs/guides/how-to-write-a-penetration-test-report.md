@@ -94,8 +94,9 @@ command output, tables, and screenshots all go inline and carry through to the e
 Severity is the shared language between you and the reader, so rate consistently. The Common
 Vulnerability Scoring System, version 3.1, gives you a defensible number and a vector string that
 shows your reasoning, for example `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`. NullReport has a
-[CVSS v3.1 calculator](../findings.md#the-cvss-v31-calculator) built in, so you set the metrics and the
-score and severity fill in.
+[CVSS v3.1 calculator](../findings.md#the-cvss-v31-calculator) built in: you set the metrics, and
+the score and vector are saved on the finding. The calculator also shows the matching severity,
+and you set the finding's severity label yourself.
 
 Let context adjust the label. A high CVSS score on a system with no sensitive data may be a lower
 real risk to the client than a medium score on the crown-jewel database. When you override the raw

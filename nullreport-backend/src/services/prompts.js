@@ -4,7 +4,7 @@ const HTML_INSTRUCTION = `
 
 Output format (mandatory):
 - Output well-structured HTML using <p>, <ul>, <ol>, <li>, <strong>, <code> tags
-- Never use markdown — only HTML
+- Never use markdown, only HTML
 - Do not wrap output in code fences or backticks`
 
 function buildSystemPrompt(custom) {
@@ -100,14 +100,14 @@ export function buildFindingFieldPrompt(context) {
     prompt += `\n\nReport metadata:\n${meta}`
   }
 
-  // Sibling fields — other filled fields on this finding
+  // Sibling fields: other filled fields on this finding
   const siblings = buildSiblingFields(siblingFields)
   if (siblings) {
     prompt += `\n\nOther fields already written for this finding:\n${siblings}`
     prompt += `\n\nUse the above context to write consistent, non-repetitive content for "${label}".`
   }
 
-  // Findings summary — other findings in the report
+  // Findings summary: other findings in the report
   const summary = buildFindingsSummary(findingsSummary)
   if (summary) {
     prompt += `\n\nAll findings in this report:\n${summary}`
@@ -115,7 +115,7 @@ export function buildFindingFieldPrompt(context) {
 
   if (isPolish) {
     // Polish mode: pass raw HTML, preserve structure
-    prompt += `\n\nContent to polish (HTML — preserve all tags, images, and structure):\n${existingContent}`
+    prompt += `\n\nContent to polish (HTML; preserve all tags, images, and structure):\n${existingContent}`
     prompt += `\n\nFix grammar, spelling, and improve clarity. Preserve ALL HTML structure, images, links, and formatting. Only modify the text content. Output HTML only.`
   } else {
     // Generate mode: existing behavior
@@ -177,7 +177,7 @@ export function buildSectionPrompt(context) {
 
   if (isPolish) {
     // Polish mode: pass raw HTML, preserve structure
-    prompt += `\n\nContent to polish (HTML — preserve all tags, images, and structure):\n${existingContent}`
+    prompt += `\n\nContent to polish (HTML; preserve all tags, images, and structure):\n${existingContent}`
     prompt += `\n\nFix grammar, spelling, and improve clarity. Preserve ALL HTML structure, images, links, and formatting. Only modify the text content. Output HTML only.`
   } else {
     // Generate mode: existing behavior

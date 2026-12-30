@@ -79,7 +79,7 @@
 
 ---
 
-## Templating Features TODO (from PwnDoc comparison)
+## Ideas
 
 ### Lower Priority
 - [ ] **Array filters**

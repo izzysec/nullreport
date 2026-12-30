@@ -4,7 +4,7 @@ import { requireRole } from '../middleware/auth.js'
 export default async function usersRoutes(fastify) {
   const adminOnly = requireRole('admin')
 
-  // GET /api/users — list all users (exclude passwords)
+  // GET /api/users: list all users (exclude passwords)
   fastify.get('/users', { preHandler: adminOnly }, async (request, reply) => {
     const users = await fastify.prisma.user.findMany({
       select: {
@@ -19,7 +19,7 @@ export default async function usersRoutes(fastify) {
     return users
   })
 
-  // POST /api/users — create user
+  // POST /api/users: create user
   fastify.post('/users', { preHandler: adminOnly }, async (request, reply) => {
     const { username, password, name, role } = request.body
 
@@ -84,7 +84,7 @@ export default async function usersRoutes(fastify) {
     return reply.status(201).send(user)
   })
 
-  // PUT /api/users/:id — update user (name, role)
+  // PUT /api/users/:id: update user (name, role)
   fastify.put('/users/:id', { preHandler: adminOnly }, async (request, reply) => {
     const { id } = request.params
     const { name, role } = request.body
@@ -144,7 +144,7 @@ export default async function usersRoutes(fastify) {
     return user
   })
 
-  // DELETE /api/users/:id — delete user
+  // DELETE /api/users/:id: delete user
   fastify.delete('/users/:id', { preHandler: adminOnly }, async (request, reply) => {
     const { id } = request.params
 

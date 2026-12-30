@@ -16,7 +16,7 @@ export function isCoalescable(action) {
 }
 
 // A second key (beyond report+actor+action+target) that a coalesced event must
-// also match — so finding.edited coalesces PER FIELD ("edited the Description"
+// also match, so finding.edited coalesces PER FIELD ("edited the Description"
 // stays separate from "edited the Impact"), not lumped together.
 export function coalesceField(action, meta = {}) {
   if (action === 'finding.edited' || action === 'section.edited') return meta.field ?? null
@@ -28,7 +28,7 @@ export function mergeCoalescedMeta(action, existing = {}, incoming = {}) {
   switch (action) {
     case 'finding.cvss_changed':
     case 'finding.severity_changed':
-      // Keep the ORIGINAL "from", advance to the LATEST "to" — so 9.1->4.4->6.8
+      // Keep the ORIGINAL "from", advance to the LATEST "to", so 9.1->4.4->6.8
       // collapses to a single 9.1 -> 6.8.
       return { from: existing.from ?? incoming.from, to: incoming.to }
     default:

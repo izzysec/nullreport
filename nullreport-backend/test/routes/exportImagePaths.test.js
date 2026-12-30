@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import path from 'path'
 import os from 'os'
 
-// resolveImageUrls reads DATA_DIR at module load — set it before importing.
+// resolveImageUrls reads DATA_DIR at module load, so set it before importing.
 let resolveImageUrls
 const DATA_DIR = path.join(os.tmpdir(), 'nullreport-export-paths-test')
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads')

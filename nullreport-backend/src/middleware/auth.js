@@ -3,7 +3,7 @@
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7  // 7 days
 
 // Whether the session cookie carries the Secure attribute. A Secure cookie is
-// only ever sent over HTTPS — correct for a real domain, but fatal over plain
+// only ever sent over HTTPS: correct for a real domain, but fatal over plain
 // HTTP: the browser silently refuses to store it, so login "succeeds" yet never
 // sticks. We therefore derive it from FRONTEND_URL's scheme when that's set (the
 // installer always sets it), so reaching the app over http://<LAN-IP> works AND
@@ -49,7 +49,7 @@ async function verifyAndCheckSession(request, reply) {
       select: { mcpTokenVersion: true },
     })
     if (!user || request.user.mtv !== user.mcpTokenVersion) {
-      return reply.status(401).send({ error: 'MCP token was revoked or rotated — generate a new one in Settings' })
+      return reply.status(401).send({ error: 'MCP token was revoked or rotated. Generate a new one in Settings.' })
     }
     return
   }
@@ -60,14 +60,14 @@ async function verifyAndCheckSession(request, reply) {
     return reply.status(401).send({ error: 'Unauthorized' })
   }
 
-  // Web session path: check session version — if another login happened, this session is stale.
+  // Web session path: check session version; if another login happened, this session is stale.
   if (request.user.sv !== undefined) {
     const user = await request.server.prisma.user.findUnique({
       where: { id: request.user.id },
       select: { sessionVersion: true }
     })
     if (!user || request.user.sv !== user.sessionVersion) {
-      return reply.status(401).send({ error: 'Session expired — someone logged in from another device' })
+      return reply.status(401).send({ error: 'Session expired: someone logged in from another device' })
     }
   }
 }

@@ -33,7 +33,7 @@ export function assertSecrets(env = process.env) {
   const errors = validateSecrets(env)
   if (errors.length > 0) {
     throw new Error(
-      'Refusing to start — invalid secret configuration:\n' +
+      'Refusing to start because of invalid secret configuration:\n' +
       errors.map(e => `  - ${e}`).join('\n')
     )
   }

@@ -85,8 +85,8 @@ export async function deleteReportUploads(reportId) {
 }
 
 // Resolve reportId + filename inside UPLOADS_DIR, or null if the result escapes
-// it (path traversal). BOTH segments are attacker-controlled — reportId was
-// previously used unchecked — so confine the fully-resolved path the same way
+// it (path traversal). BOTH segments are attacker-controlled (reportId was
+// previously used unchecked), so confine the fully-resolved path the same way
 // export.js does, rather than only screening the filename.
 function safeUploadPath(reportId, filename) {
   const root = path.resolve(UPLOADS_DIR)
@@ -152,7 +152,7 @@ export default async function uploadsRoutes(fastify) {
   fastify.get('/:reportId/:filename', { preHandler: authenticate }, async (request, reply) => {
     const { reportId, filename } = request.params
 
-    // Confine to UPLOADS_DIR — guards both reportId and filename against traversal.
+    // Confine to UPLOADS_DIR: guards both reportId and filename against traversal.
     const filePath = safeUploadPath(reportId, filename)
     if (!filePath) {
       return reply.status(400).send({ error: 'Invalid path' })
@@ -183,7 +183,7 @@ export default async function uploadsRoutes(fastify) {
   fastify.delete('/:reportId/:filename', { preHandler: requireAssignment }, async (request, reply) => {
     const { reportId, filename } = request.params
 
-    // Confine to UPLOADS_DIR — guards both reportId and filename against traversal.
+    // Confine to UPLOADS_DIR: guards both reportId and filename against traversal.
     const filePath = safeUploadPath(reportId, filename)
     if (!filePath) {
       return reply.status(400).send({ error: 'Invalid path' })

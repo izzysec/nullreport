@@ -47,7 +47,9 @@ export default async function reportTemplatesRoutes(fastify) {
 
   // POST /api/templates/reports - Upload new template (admin only)
   fastify.post('/', { preHandler: requireRole('admin') }, async (request, reply) => {
-    const data = await request.file()
+    // Per-request limit: the global multipart limit (5MB, sized for images)
+    // would otherwise cut templates off below MAX_FILE_SIZE.
+    const data = await request.file({ limits: { fileSize: MAX_FILE_SIZE } })
 
     if (!data) {
       return reply.status(400).send({ error: 'No file uploaded' })
@@ -174,8 +176,8 @@ export default async function reportTemplatesRoutes(fastify) {
     const contentType = request.headers['content-type'] || ''
 
     if (contentType.includes('multipart/form-data')) {
-      // File upload - replace the template file
-      const data = await request.file()
+      // File upload: replace the template file (same per-request limit as above)
+      const data = await request.file({ limits: { fileSize: MAX_FILE_SIZE } })
 
       if (!data) {
         return reply.status(400).send({ error: 'No file uploaded' })

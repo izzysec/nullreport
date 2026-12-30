@@ -41,7 +41,7 @@ handed to curl, not to the installer, so it is ignored):
 | `NULLREPORT_DIR` | Install folder | `./nullreport` |
 | `FRONTEND_PORT` | The port the app is served on | `3000` |
 | `WITH_OLLAMA` | `1` bundles local AI without asking, `0` removes it | prompt |
-| `NULLREPORT_VERSION` | Pin a release, for example `1.2.0`. `latest` follows releases | `latest` |
+| `NULLREPORT_VERSION` | Pin a release, for example `2.0.0`. `latest` follows releases | `latest` |
 
 For example:
 
@@ -123,8 +123,8 @@ scratch. Set severity, run the CVSS calculator, and fill in the fields. See [Fin
 
 ### 4. Export
 
-Click **Export**, choose your template, and download the **DOCX**. Empty fields trigger a
-warning you can dismiss. See [Exporting](exporting.md).
+Click **Export**, then **Export as DOCX**. If anything is still empty, a checklist lists it so
+you can fix it or export anyway. See [Exporting](exporting.md).
 
 ## Optional: local AI with Ollama
 

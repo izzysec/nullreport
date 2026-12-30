@@ -75,7 +75,7 @@ export function usePresence(reportId, currentUserId, { onActivity, onComment } =
     ws.onclose = (event) => {
       clearInterval(pingTimer.current)
 
-      // Only clear wsRef if this is still the active socket —
+      // Only clear wsRef if this is still the active socket:
       // prevents a stale WS1 onclose from nuking the live WS2 reference
       if (wsRef.current === ws) {
         wsRef.current = null

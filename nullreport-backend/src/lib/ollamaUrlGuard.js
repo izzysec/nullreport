@@ -4,7 +4,7 @@
 // sets this URL is the admin of their own box and their own network. Pointing
 // the tool at an internal/loopback/link-local address is a legitimate feature
 // (they could curl it directly anyway), NOT an attack. So by DEFAULT we do not
-// block any address — doing so would just break valid setups. This is the
+// block any address: doing so would just break valid setups. This is the
 // inverse of the XSS case: there we neutralised a real cross-user threat while
 // preserving the feature; here the feature *is* "reach the address you typed",
 // and the person typing it is the operator, so there's nothing to neutralise.
@@ -15,7 +15,7 @@
 // Opt-in only, for the narrow case of a CLOUD-hosted deployment with UNTRUSTED
 // editors (e.g. an editor trying to read the host's instance metadata):
 // OLLAMA_BLOCK_LINK_LOCAL=1 rejects link-local / metadata addresses. This is a
-// BEST-EFFORT, string-level check — it stops a literal http://169.254.169.254
+// BEST-EFFORT, string-level check: it stops a literal http://169.254.169.254
 // but NOT a hostname that resolves to a link-local IP, nor alternate IP
 // encodings (decimal/hex/octal, IPv4-mapped IPv6), nor DNS rebinding. Genuine
 // egress isolation belongs at the network layer (firewall / security group)
@@ -42,11 +42,11 @@ export function assertSafeOllamaUrl(rawUrl, env = process.env) {
     throw new Error(`Ollama URL must use http or https, got "${url.protocol}"`)
   }
 
-  // Off by default — only a hosted operator with untrusted editors opts in.
+  // Off by default: only a hosted operator with untrusted editors opts in.
   if (env.OLLAMA_BLOCK_LINK_LOCAL === '1' && isLinkLocalHost(url.hostname)) {
     throw new Error(
       `Refusing to call a link-local/metadata address (${url.hostname}). ` +
-      `This block is enabled by OLLAMA_BLOCK_LINK_LOCAL; it is best-effort — ` +
+      `This block is enabled by OLLAMA_BLOCK_LINK_LOCAL; it is best-effort, so ` +
       `use network-level egress controls for real isolation.`
     )
   }

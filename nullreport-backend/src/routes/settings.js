@@ -29,7 +29,7 @@ export default async function settingsRoutes(fastify) {
       defaultMetadataFields: settings.defaultMetadataFields || DEFAULT_METADATA_FIELDS,
       reportStatuses: settings.reportStatuses || DEFAULT_REPORT_STATUSES,
       severityColors: settings.severityColors || DEFAULT_SEVERITY_COLORS,
-      // Client roster — lets a client exist (and be picked on new reports)
+      // Client roster: lets a client exist (and be picked on new reports)
       // before any report uses it. Reports still store the name as a string.
       clients: Array.isArray(settings.clients) ? settings.clients : [],
       aiConfig,
@@ -44,7 +44,7 @@ export default async function settingsRoutes(fastify) {
     })
 
     const settings = parseSettings(user.settings)
-    // Mask API keys — never send raw keys to frontend
+    // Mask API keys; never send raw keys to frontend
     for (const field of KEY_FIELDS) {
       settings.aiConfig[field] = maskKey(settings.aiConfig[field])
     }
@@ -261,7 +261,7 @@ export default async function settingsRoutes(fastify) {
       current.aiConfig = { ...current.aiConfig, ...aiConfig }
 
       // Handle API key encryption. Keys are removed only deliberately
-      // (via removeAiKeys) — never by an empty value, so a blank field can't
+      // (via removeAiKeys), never by an empty value, so a blank field can't
       // accidentally wipe a saved key.
       const removeAiKeys = Array.isArray(request.body.removeAiKeys) ? request.body.removeAiKeys : []
       for (const field of KEY_FIELDS) {
@@ -270,13 +270,13 @@ export default async function settingsRoutes(fastify) {
         if (incoming === undefined) continue
 
         if (incoming.startsWith('\u2022\u2022\u2022\u2022')) {
-          // Masked value — keep existing encrypted value from raw DB
+          // Masked value: keep existing encrypted value from raw DB
           current.aiConfig[field] = rawAiConfig[field] || ''
         } else if (incoming === '') {
-          // Empty — keep the existing key (removal is explicit, via removeAiKeys)
+          // Empty: keep the existing key (removal is explicit, via removeAiKeys)
           current.aiConfig[field] = rawAiConfig[field] || ''
         } else {
-          // New key — encrypt it
+          // New key: encrypt it
           current.aiConfig[field] = encrypt(incoming)
         }
       }

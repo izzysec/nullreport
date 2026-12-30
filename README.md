@@ -1,7 +1,8 @@
 # NullReport
 
-NullReport is a self-hosted, AI-assisted penetration test report generator. It runs in Docker on
-your own machine, and your report data stays there.
+NullReport is a free and open-source (MIT), self-hosted, AI-assisted penetration test report
+generator. It runs in Docker on your own machine, and your report data stays there. Every feature
+is included.
 
 - **Findings** with severities, a built-in CVSS v3.1 calculator, and custom fields
 - **Finding library**: write a vulnerability up once, reuse it in any report

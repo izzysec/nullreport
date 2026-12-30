@@ -2,10 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { escapeXml, unescapeXml, decodeHtmlEntities, getNestedValue, findLastTagIndex } from '../utils.js'
 
-// Characterization tests — these pin the CURRENT behavior of the (fragile)
+// Characterization tests: these pin the CURRENT behavior of the (fragile)
 // templater so future changes can be made safely. They describe what the code
-// does today, not what it "should" do. A failure here means behavior changed
-// — review it, don't assume it's wrong. No source files are modified.
+// does today, not what it "should" do. A failure here means behavior changed;
+// review it, don't assume it's wrong. No source files are modified.
 
 test('escapeXml escapes the five XML special characters', () => {
   assert.equal(escapeXml(`a & b < c > d "e" 'f'`), `a &amp; b &lt; c &gt; d &quot;e&quot; &apos;f&apos;`)
@@ -29,10 +29,10 @@ test('escapeXml/unescapeXml round-trips plain text', () => {
 })
 
 test('decodeHtmlEntities decodes hex, decimal, and named entities', () => {
-  assert.equal(decodeHtmlEntities('&#x2014;'), '—') // em dash (hex)
-  assert.equal(decodeHtmlEntities('&#8212;'), '—') // em dash (decimal)
+  assert.equal(decodeHtmlEntities('&#x2014;'), '\u2014') // em dash (hex)
+  assert.equal(decodeHtmlEntities('&#8212;'), '\u2014') // em dash (decimal)
   assert.equal(decodeHtmlEntities('A&nbsp;B'), 'A B') // nbsp -> regular space
-  assert.equal(decodeHtmlEntities('&mdash;&ndash;'), '—–')
+  assert.equal(decodeHtmlEntities('&mdash;&ndash;'), '\u2014\u2013')
   assert.equal(decodeHtmlEntities('&lsquo;&rsquo;&ldquo;&rdquo;'), '‘’“”')
   assert.equal(decodeHtmlEntities('&bull;&hellip;'), '•…')
   assert.equal(decodeHtmlEntities('Tom &amp; Jerry'), 'Tom & Jerry')

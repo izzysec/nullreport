@@ -3,7 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 // Allowlist mirrors what the TipTap editor can produce (StarterKit + tables,
 // images, code blocks, underline, text-align, links, text color, highlight).
 // Because stored content is already TipTap-normalised to this set, sanitising
-// it strips nothing legitimate — it only removes injected <script>, event
+// it strips nothing legitimate: it only removes injected <script>, event
 // handlers, and dangerous URL schemes.
 //
 // Documented attack payloads are preserved: a pentester types or code-blocks a

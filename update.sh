@@ -9,7 +9,7 @@
 # variable goes on `sh`, not before curl):
 #   curl -fsSL …/update.sh | NULLREPORT_DIR=/opt/nullreport sh
 #
-# To stay on a specific release, set NULLREPORT_VERSION=1.2.0 in the install
+# To stay on a specific release, set NULLREPORT_VERSION=2.0.0 in the install
 # folder's .env (NULLREPORT_VERSION=latest, or no line at all, follows releases).
 set -eu
 

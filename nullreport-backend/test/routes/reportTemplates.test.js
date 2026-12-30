@@ -30,10 +30,10 @@ const fixture = [
   { id: 'c', title: 'Middle', description: '', createdAt: new Date('2026-03-01'), updatedAt: new Date('2026-03-01'), user: { name: 'C' } },
 ]
 
-function buildApp() {
+function buildApp(multipartOptions) {
   const calls = { created: [] }
   const app = Fastify()
-  app.register(multipart)
+  app.register(multipart, multipartOptions)
   app.decorate('prisma', {
     reportTemplate: {
       findMany: async (args) => { calls.findMany = args; return fixture },
@@ -54,7 +54,7 @@ async function listTemplates(app) {
 }
 
 // Minimal multipart/form-data body with a title field and one .docx file.
-function docxUpload(title) {
+function docxUpload(title, fileBytes = Buffer.from('PK fake docx bytes')) {
   const boundary = '----nullreporttest'
   const body = Buffer.concat([
     Buffer.from(
@@ -65,7 +65,7 @@ function docxUpload(title) {
       `Content-Disposition: form-data; name="file"; filename="${title}.docx"\r\n` +
       'Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document\r\n\r\n'
     ),
-    Buffer.from('PK fake docx bytes'),
+    fileBytes,
     Buffer.from(`\r\n--${boundary}--\r\n`),
   ])
   return {
@@ -103,5 +103,22 @@ describe('POST /templates/reports', () => {
     expect(calls.created.map(t => t.title)).toEqual(['First', 'Second', 'Third'])
     const saved = fs.readdirSync(path.join(dataDir, 'templates')).filter(f => f.endsWith('.docx'))
     expect(saved).toHaveLength(3)
+  })
+
+  it('accepts a template above the 5MB global upload limit, up to 10MB', async () => {
+    // Same global limit as src/index.js (sized for editor images).
+    const { app, calls } = buildApp({ limits: { fileSize: 5 * 1024 * 1024 } })
+    const sevenMb = Buffer.alloc(7 * 1024 * 1024, 0x41)
+    const res = await app.inject(docxUpload('Big', sevenMb))
+    expect(res.statusCode).toBe(200)
+    expect(calls.created.map(t => t.title)).toEqual(['Big'])
+  })
+
+  it('still rejects a template over 10MB', async () => {
+    const { app, calls } = buildApp({ limits: { fileSize: 5 * 1024 * 1024 } })
+    const elevenMb = Buffer.alloc(11 * 1024 * 1024, 0x41)
+    const res = await app.inject(docxUpload('Huge', elevenMb))
+    expect(res.statusCode).toBeGreaterThanOrEqual(400)
+    expect(calls.created).toHaveLength(0)
   })
 })

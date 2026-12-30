@@ -24,7 +24,7 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    // Session expired or unauthorized — redirect to login
+    // Session expired or unauthorized: redirect to login
     if (res.status === 401 && !path.startsWith('/auth/')) {
       window.location.href = '/login'
       throw new ApiError(data.error || 'Session expired', 401)

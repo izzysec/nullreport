@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import Fastify from 'fastify'
 
 // Simulate the real auth middleware: reject with 401 unless a test header is
-// present. requireReportAssignment is the factory that returns a passthrough —
+// present. requireReportAssignment is the factory that returns a passthrough;
 // we only care that GET image serving sits behind `authenticate`.
 vi.mock('../../src/middleware/auth.js', () => ({
   authenticate: async (request, reply) => {

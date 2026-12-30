@@ -192,8 +192,9 @@ Clicking a finding in the summary jumps Word to its details.
 ## Images & rich text
 
 Images pasted or uploaded in the editor are embedded automatically, with **no placeholder
-needed** (PNG, JPEG, GIF, WebP). They scale to fit (max 6 inches), keep the width you set, and
-respect left, center, or right alignment. All editor formatting (bold, headings, lists, tables,
+needed**. Use PNG, JPEG, or GIF for images that should appear in the export: the editor also
+accepts WebP, but the export does not convert it. Images scale to fit (max 6 inches), keep the
+width you set, and respect left, center, or right alignment. All editor formatting (bold, headings, lists, tables,
 code, blockquotes, links, text color, highlight) converts to native Word styling wherever a
 rich-text field like `{{description}}` or `{{sections.scope}}` is used.
 

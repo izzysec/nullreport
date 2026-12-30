@@ -3,7 +3,7 @@ import { forwardRef } from 'react'
 // Footer for infinite-scroll lists. Render it whenever there are more items to
 // load and attach the ref as the IntersectionObserver sentinel. Because it's
 // always present (and animating) while more exists, there's never a blank gap
-// as you scroll — the spinner is already visible when the next page loads.
+// as you scroll; the spinner is already visible when the next page loads.
 const LoadMoreSpinner = forwardRef(function LoadMoreSpinner({ label = 'Loading more…' }, ref) {
   return (
     <div ref={ref} className="flex items-center justify-center gap-2.5 py-8 text-text-muted">

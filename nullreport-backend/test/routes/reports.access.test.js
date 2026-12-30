@@ -8,7 +8,7 @@ import Fastify from 'fastify'
 //   deployment is a colleague at the same firm. Viewing is a shared workspace;
 //   the assignee system gates EDITING, not reading. Critically, viewers can
 //   never be assignees (the assignable-users list is admin+editor only, see
-//   routes/usersSelf.js), so the viewer role — "can only view reports" — would
+//   routes/usersSelf.js), so the viewer role ("can only view reports") would
 //   be completely non-functional if GET were assignment-gated. The list
 //   endpoint likewise returns every report to every authenticated user.
 //
@@ -53,7 +53,7 @@ function buildApp() {
   return app
 }
 
-describe('GET /api/reports/:id — intended shared-workspace read model', () => {
+describe('GET /api/reports/:id, intended shared-workspace read model', () => {
   it('returns 401 when unauthenticated', async () => {
     currentUser = null
     const res = await buildApp().inject({ method: 'GET', url: '/api/reports/rpt-1' })

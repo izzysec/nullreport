@@ -7,7 +7,8 @@ through the templating engine and downloads as a finished document.
 
 1. Open the report and click **Export** (top-right).
 2. Click **Export as DOCX**.
-3. If anything's empty, you'll get a warning, so choose **Export Anyway** or go back and fill it in.
+3. If anything's empty, a readiness checklist opens instead. Click a row to jump to it, or click
+   **Export anyway**.
 4. Your browser downloads `report-title.docx`. Open it in Word, LibreOffice, or anything else.
 
 > [!WARNING]
@@ -31,15 +32,12 @@ Everything maps to template placeholders:
 Images you pasted or uploaded are embedded directly, auto-sized to fit (max 6 inches wide) with
 aspect ratio preserved. For the full syntax, see [Template Syntax](template-syntax.md).
 
-## The empty-fields warning
+## The readiness checklist
 
-Before exporting, NullReport flags empty metadata fields, empty sections, untitled findings, and
-empty (visible) finding fields:
-
-> *"Your report has: 2 empty metadata fields, 1 empty section, 3 empty finding fields. Do you still
-> want to export?"*
-
-Click **Export Anyway** and they simply render blank.
+Before exporting, NullReport checks for empty metadata fields, empty sections, untitled findings,
+and empty (visible) finding fields. If it finds any, the checklist shows how many things there are
+to review, one row each; clicking a row takes you to that spot. Click **Export anyway** and the
+empty ones simply render blank. If nothing is empty, the export starts right away.
 
 ## Copy Template Syntax
 

@@ -1,5 +1,5 @@
 // Drop-down readiness checklist that opens from the toolbar's Export button.
-// Replaces the old "X warnings — export anyway?" blocking confirm with a
+// Replaces the old "X warnings, export anyway?" blocking confirm with a
 // non-blocking panel where every issue is a click-to-fix row.
 
 const CheckIcon = () => (
@@ -88,7 +88,7 @@ export default function ExportReadinessPanel({
             </div>
             <div className="text-xs text-text-muted">
               {ready
-                ? 'Looks good — DOCX will be generated as-is.'
+                ? 'Looks good. The DOCX will be generated as-is.'
                 : 'Click any row to jump to the issue.'}
             </div>
           </div>

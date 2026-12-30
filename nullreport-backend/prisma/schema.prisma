@@ -154,7 +154,7 @@ model ActivityEvent {
   report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
   actorId    String?
   actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
-  actorName  String   @default("Unknown") // snapshot — survives user deletion
+  actorName  String   @default("Unknown") // snapshot, survives user deletion
   action     String   // "finding.created", "report.status_changed", etc.
   targetType String   // "finding" | "section" | "report" | "comment"
   targetId   String?

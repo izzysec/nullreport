@@ -44,8 +44,13 @@ writeFileSync('report.docx', output);
 | TipTap rich content | ✅ | Bold, italic, lists, tables, links |
 | Text colors | ✅ | From TipTap editor |
 | Highlighting | ✅ | From TipTap editor |
-| Conditionals | 🔜 | Coming soon |
-| Filters | 🔜 | Coming soon |
+| Conditionals | ✅ | `{{#if x}}...{{else}}...{{/if}}`, with `==`, `!=`, `>`, `>=`, `<`, `<=` |
+| Filters | ✅ | `{{x \| upper}}`, `{{x \| d:'N/A'}}`, `{{date \| date:'long'}}`, `{{_num \| changeID:'F'}}` |
+| Page breaks | ✅ | `{{pageBreak}}` |
+| Bookmarks and links | ✅ | `{{bookmark}}`, `{{ref:title}}` |
+
+The full syntax reference, written for NullReport users, is in
+[docs/template-syntax.md](../docs/template-syntax.md).
 
 ---
 
@@ -232,6 +237,8 @@ Images embedded in rich text content (from TipTap editor) are automatically conv
 | JPEG | .jpg, .jpeg | ✅ |
 | GIF | .gif | ✅ |
 
+Other formats (such as WebP) are not detected or converted.
+
 ### Image Sizing & Alignment
 
 - Images are automatically scaled to max 6 inches wide
@@ -248,11 +255,11 @@ Images embedded in rich text content (from TipTap editor) are automatically conv
 Main function to process a DOCX template.
 
 **Parameters:**
-- `docxBuffer` (Buffer | ArrayBuffer | Uint8Array) - The template DOCX file
-- `data` (Object) - Key-value pairs for placeholder replacement
+- `docxBuffer` (Buffer | ArrayBuffer | Uint8Array): the template DOCX file
+- `data` (Object): key-value pairs for placeholder replacement
 
 **Returns:**
-- `Promise<Buffer>` - The processed DOCX file
+- `Promise<Buffer>`: the processed DOCX file
 
 **Example:**
 ```javascript
@@ -412,9 +419,8 @@ This usually means malformed XML. Common causes:
 
 ### Current Limitations
 
-1. **No conditionals yet** - Use empty arrays for conditional sections
-2. **No filters** - Date formatting, uppercase, etc. not yet supported
-3. **Image max size** - Images scale to max 6 inches wide
+1. **Image formats**: PNG, JPEG, and GIF only
+2. **Image max size**: images scale to max 6 inches wide
 
 ### Word Compatibility
 
@@ -436,17 +442,22 @@ See [TODO.md](./TODO.md) for detailed roadmap.
 - ✅ Phase 5: Image sizing & alignment
 - ✅ Phase 6: Text colors & highlighting
 - ✅ Phase 7: Robust list numbering
+- ✅ Phase 8: Conditionals
+- ✅ Phase 9: Filters
+- ✅ Phase 10: Page breaks
+- ✅ Phase 11: Finding ID formatting
+- ✅ Phase 12: Bookmarks and cross-references
 
-### Planned
-- 🔜 Conditionals (`{{#if}}`, `{{^else}}`)
-- 🔜 Filters/formatters (`{{date | format}}`, `| upper`, etc.)
-- 🔜 groupBy filter for findings tables
+### Ideas
+- Array filters (sort, count, reverse, where)
+- Table of contents
+- Template validation before render
 
 ---
 
 ## License
 
-MIT - Built for NullReport
+MIT. Built for NullReport.
 
 ---
 

@@ -37,7 +37,7 @@ import { assertSecrets } from './lib/validateSecrets.js'
 // Initialize Prisma
 const prisma = new PrismaClient()
 
-// Initialize Fastify with logging. pino-pretty is a dev-only dep — in
+// Initialize Fastify with logging. pino-pretty is a dev-only dep; in
 // production we emit plain JSON so log aggregators (Datadog, CloudWatch,
 // etc.) can parse it.
 const isProd = process.env.NODE_ENV === 'production'
@@ -225,14 +225,14 @@ const setupDefaultAdmin = async () => {
     fastify.log.info('  Username: admin')
     if (generated) {
       fastify.log.info(`  Password: ${initialPassword}`)
-      fastify.log.info('  (Randomly generated — save it now; you will be asked to change it on first login)')
+      fastify.log.info('  (Randomly generated. Save it now; you will be asked to change it on first login)')
     } else {
-      fastify.log.info('  Password: (from ADMIN_INITIAL_PASSWORD — you will be asked to change it on first login)')
+      fastify.log.info('  Password: (from ADMIN_INITIAL_PASSWORD; you will be asked to change it on first login)')
     }
     fastify.log.info('===========================================')
 
     // Seed the default DOCX report template so the admin can create a
-    // report immediately without first uploading one. Idempotent — guarded
+    // report immediately without first uploading one. Idempotent: guarded
     // by a marker file inside DATA_DIR so customers who delete the seed
     // template don't get it back on every restart.
     const { seedDemoTemplateForUser } = await import('./lib/seedDemoTemplate.js')
@@ -403,7 +403,7 @@ const seedDemoReports = async () => {
             content: {
               description: '<p>The application does not set a Content Security Policy (CSP) header, reducing the effectiveness of defense-in-depth measures against cross-site scripting attacks.</p>',
               details: '<p>HTTP responses from all tested endpoints lack the <code>Content-Security-Policy</code> header. While CSP alone does not prevent XSS, it significantly limits the impact of successful injection by restricting the sources from which scripts, styles, and other resources can be loaded.</p>',
-              impact: '<ul><li>Increased impact of any XSS vulnerability — inline scripts and external script loading are unrestricted</li><li>No protection against data exfiltration via injected resource loads</li></ul>',
+              impact: '<ul><li>Increased impact of any XSS vulnerability: inline scripts and external script loading are unrestricted</li><li>No protection against data exfiltration via injected resource loads</li></ul>',
               remediation: '<ul><li>Deploy a CSP header starting with a report-only policy to identify violations</li><li>Progressively tighten the policy to restrict <code>script-src</code>, <code>style-src</code>, and <code>connect-src</code> to trusted origins</li><li>Eliminate inline scripts and use nonce-based or hash-based CSP directives</li></ul>',
             },
           },
@@ -427,12 +427,12 @@ const seedDemoReports = async () => {
           {
             title: 'Executive Summary',
             order: 0,
-            content: '<p>CloudVault Technologies commissioned a security assessment of their REST API platform (<code>api.cloudvault.io</code>) which serves as the backbone for their file storage and sharing SaaS product. The assessment was conducted January 6–20, 2026 using a white-box approach with full API documentation and source code access.</p><p>The API exhibited a <strong>high overall risk posture</strong>. Critical vulnerabilities in the authentication layer — specifically JWT implementation flaws and a server-side request forgery vector — could allow an attacker to gain administrative access and pivot to internal cloud infrastructure. The API also lacks consistent input validation, resulting in multiple injection vectors.</p><p>Given the severity of the findings and the platform\'s role in storing customer data, we strongly recommend halting new feature development until the critical and high-severity issues are resolved.</p>',
+            content: '<p>CloudVault Technologies commissioned a security assessment of their REST API platform (<code>api.cloudvault.io</code>) which serves as the backbone for their file storage and sharing SaaS product. The assessment was conducted January 6–20, 2026 using a white-box approach with full API documentation and source code access.</p><p>The API exhibited a <strong>high overall risk posture</strong>. Critical vulnerabilities in the authentication layer (specifically JWT implementation flaws and a server-side request forgery vector) could allow an attacker to gain administrative access and pivot to internal cloud infrastructure. The API also lacks consistent input validation, resulting in multiple injection vectors.</p><p>Given the severity of the findings and the platform\'s role in storing customer data, we strongly recommend halting new feature development until the critical and high-severity issues are resolved.</p>',
           },
           {
             title: 'Scope',
             order: 1,
-            content: '<p>The following components were assessed:</p><ul><li><strong>REST API:</strong> <code>https://api.cloudvault.io/v3/*</code> — all 47 documented endpoints</li><li><strong>Authentication service:</strong> JWT issuance, validation, and refresh flows</li><li><strong>Webhook subsystem:</strong> Outbound webhook delivery and URL configuration</li><li><strong>Admin API:</strong> <code>https://api.cloudvault.io/admin/*</code></li></ul><p>Excluded: client-side applications (web, mobile, desktop), underlying AWS infrastructure, and third-party OAuth providers.</p>',
+            content: '<p>The following components were assessed:</p><ul><li><strong>REST API:</strong> <code>https://api.cloudvault.io/v3/*</code>: all 47 documented endpoints</li><li><strong>Authentication service:</strong> JWT issuance, validation, and refresh flows</li><li><strong>Webhook subsystem:</strong> Outbound webhook delivery and URL configuration</li><li><strong>Admin API:</strong> <code>https://api.cloudvault.io/admin/*</code></li></ul><p>Excluded: client-side applications (web, mobile, desktop), underlying AWS infrastructure, and third-party OAuth providers.</p>',
           },
           {
             title: 'Methodology',
@@ -442,7 +442,7 @@ const seedDemoReports = async () => {
           {
             title: 'Findings Summary',
             order: 3,
-            content: '<p>A total of <strong>4 findings</strong> were identified:</p><ul><li><strong>Critical:</strong> 2</li><li><strong>High:</strong> 1</li><li><strong>Medium:</strong> 1</li></ul><p>Two critical findings — JWT algorithm confusion and SSRF via webhooks — represent the highest risk to the platform. Both provide paths to administrative access or internal infrastructure compromise.</p>',
+            content: '<p>A total of <strong>4 findings</strong> were identified:</p><ul><li><strong>Critical:</strong> 2</li><li><strong>High:</strong> 1</li><li><strong>Medium:</strong> 1</li></ul><p>Two critical findings, JWT algorithm confusion and SSRF via webhooks, represent the highest risk to the platform. Both provide paths to administrative access or internal infrastructure compromise.</p>',
           },
           {
             title: 'Recommendations',
@@ -460,7 +460,7 @@ const seedDemoReports = async () => {
             content: {
               description: '<p>The API\'s JWT validation accepts tokens signed with the HS256 algorithm using the RSA public key as the HMAC secret, allowing any party with knowledge of the public key to forge valid authentication tokens.</p>',
               details: '<p>The API is configured to use RS256 (asymmetric) for JWT signing but does not explicitly reject HS256 (symmetric) tokens. By obtaining the publicly available RS256 public key and using it as the HS256 shared secret, a crafted token with arbitrary claims (including admin role) was accepted by the API as valid.</p><p>The public key was obtained from the JWKS endpoint at <code>/.well-known/jwks.json</code>.</p>',
-              impact: '<ul><li>Complete authentication bypass — forge tokens for any user including administrators</li><li>Full access to all customer data stored on the platform</li><li>Ability to modify or delete any account, file, or configuration</li><li>Potential for mass data exfiltration</li></ul>',
+              impact: '<ul><li>Complete authentication bypass: forge tokens for any user including administrators</li><li>Full access to all customer data stored on the platform</li><li>Ability to modify or delete any account, file, or configuration</li><li>Potential for mass data exfiltration</li></ul>',
               remediation: '<ul><li>Explicitly configure the JWT library to accept only the RS256 algorithm and reject all others</li><li>Upgrade the JWT library to a version that prevents algorithm confusion by default</li><li>Implement token binding or additional server-side session validation</li><li>Rotate signing keys and invalidate all existing tokens after patching</li></ul>',
             },
           },
@@ -528,7 +528,7 @@ const seedDemoReports = async () => {
           {
             title: 'Scope',
             order: 1,
-            content: '<p>The following network segments were in scope:</p><ul><li><strong>Corporate LAN:</strong> <code>10.10.0.0/16</code> — workstations, printers, and shared resources</li><li><strong>Server VLAN:</strong> <code>10.20.0.0/24</code> — Active Directory, file servers, internal applications</li><li><strong>Medical Devices VLAN:</strong> <code>10.30.0.0/24</code> — assessment limited to discovery and identification only (no exploitation)</li></ul><p>Excluded from testing: patient-facing clinical systems, production EHR databases, and any systems processing live patient data.</p>',
+            content: '<p>The following network segments were in scope:</p><ul><li><strong>Corporate LAN:</strong> <code>10.10.0.0/16</code>: workstations, printers, and shared resources</li><li><strong>Server VLAN:</strong> <code>10.20.0.0/24</code>: Active Directory, file servers, internal applications</li><li><strong>Medical Devices VLAN:</strong> <code>10.30.0.0/24</code>: assessment limited to discovery and identification only (no exploitation)</li></ul><p>Excluded from testing: patient-facing clinical systems, production EHR databases, and any systems processing live patient data.</p>',
           },
           {
             title: 'Methodology',
@@ -568,7 +568,7 @@ const seedDemoReports = async () => {
             order: 1,
             content: {
               description: '<p>Multiple servers in the Server VLAN are running outdated operating systems and software with known critical vulnerabilities for which public exploits are available.</p>',
-              details: '<p>Network scanning identified the following unpatched systems:</p><ul><li><code>10.20.0.15</code> — Windows Server 2012 R2 (end of life October 2023), missing 47 critical patches</li><li><code>10.20.0.22</code> — Apache Tomcat 8.5.41 with CVE-2020-1938 (Ghostcat) — allows file read/inclusion via AJP connector</li><li><code>10.20.0.31</code> — OpenSSH 7.4 with multiple known vulnerabilities including CVE-2018-15473 (username enumeration)</li></ul><p>The Windows Server 2012 R2 host was particularly impactful as it hosted an internal scheduling application with connections to the EHR system.</p>',
+              details: '<p>Network scanning identified the following unpatched systems:</p><ul><li><code>10.20.0.15</code>: Windows Server 2012 R2 (end of life October 2023), missing 47 critical patches</li><li><code>10.20.0.22</code>: Apache Tomcat 8.5.41 with CVE-2020-1938 (Ghostcat), which allows file read/inclusion via AJP connector</li><li><code>10.20.0.31</code>: OpenSSH 7.4 with multiple known vulnerabilities including CVE-2018-15473 (username enumeration)</li></ul><p>The Windows Server 2012 R2 host was particularly impactful as it hosted an internal scheduling application with connections to the EHR system.</p>',
               impact: '<ul><li>Known exploits allow remote code execution on unpatched servers</li><li>Compromised servers provide persistent access within the trusted server network</li><li>The Windows 2012 R2 system\'s EHR connectivity creates a path to ePHI exposure</li><li>End-of-life systems receive no further security patches</li></ul>',
               remediation: '<ul><li>Upgrade Windows Server 2012 R2 to a supported version (2022 or later) as a priority</li><li>Update Apache Tomcat and OpenSSH to current stable versions</li><li>Establish a vulnerability management program with SLAs: critical within 72 hours, high within 2 weeks</li><li>Isolate legacy systems that cannot be immediately upgraded behind additional firewall rules</li></ul>',
             },
@@ -583,7 +583,7 @@ const seedDemoReports = async () => {
               description: '<p>The <code>svc_backup</code> domain service account has local administrator privileges on multiple servers and its password does not comply with the organization\'s password policy. This account was used as a pivot point to achieve domain compromise.</p>',
               details: '<p>After cracking the <code>svc_backup</code> password (captured via LLMNR poisoning), the account was found to have:</p><ul><li>Local administrator rights on 3 servers: <code>10.20.0.15</code>, <code>10.20.0.22</code>, <code>10.20.0.31</code></li><li>Password last changed 18 months ago</li><li>Password (<code>Backup2024!</code>) did not meet complexity requirements for service accounts</li><li>No interactive logon restrictions configured</li></ul><p>Using the local admin access, memory credentials were dumped from <code>10.20.0.15</code> using Mimikatz, recovering a Domain Admin NTLM hash that was cached from a recent administrative session.</p>',
               impact: '<ul><li>Single compromised service account enabled full domain compromise</li><li>Cached Domain Admin credentials on the server provided the final escalation step</li><li>The flat privilege model means any service account compromise has cascading impact</li></ul>',
-              remediation: '<ul><li>Implement the principle of least privilege — restrict service accounts to only the resources they require</li><li>Deploy Group Managed Service Accounts (gMSA) for automatic password rotation</li><li>Enable the "Deny log on locally" and "Deny log on through Remote Desktop" policies for service accounts</li><li>Implement LAPS to ensure unique local admin passwords on every server</li><li>Configure Credential Guard on servers to protect cached credentials in memory</li></ul>',
+              remediation: '<ul><li>Implement the principle of least privilege: restrict service accounts to only the resources they require</li><li>Deploy Group Managed Service Accounts (gMSA) for automatic password rotation</li><li>Enable the "Deny log on locally" and "Deny log on through Remote Desktop" policies for service accounts</li><li>Implement LAPS to ensure unique local admin passwords on every server</li><li>Configure Credential Guard on servers to protect cached credentials in memory</li></ul>',
             },
           },
           {

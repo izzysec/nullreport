@@ -27,14 +27,14 @@ export default async function authRoutes(fastify) {
 
     // Find user. Usernames are stored lowercased+trimmed at creation
     // (routes/users.js), and Postgres is case-sensitive by default, so normalize
-    // the lookup identically — otherwise a user created as "Alice" can never
+    // the lookup identically; otherwise a user created as "Alice" can never
     // log in by typing "Alice".
     const user = await fastify.prisma.user.findUnique({
       where: { username: username.trim().toLowerCase() }
     })
 
-    // Always run a bcrypt comparison — against the real hash if the user
-    // exists, against a decoy otherwise — so an unknown username and a wrong
+    // Always run a bcrypt comparison (against the real hash if the user
+    // exists, against a decoy otherwise) so an unknown username and a wrong
     // password take the same time and can't be told apart.
     const validPassword = await bcrypt.compare(password, user?.password || DECOY_HASH)
 
@@ -42,7 +42,7 @@ export default async function authRoutes(fastify) {
       return reply.status(401).send({ error: 'Invalid credentials' })
     }
 
-    // Increment session version — invalidates any existing sessions
+    // Increment session version: invalidates any existing sessions
     const updated = await fastify.prisma.user.update({
       where: { id: user.id },
       data: { sessionVersion: { increment: 1 } },

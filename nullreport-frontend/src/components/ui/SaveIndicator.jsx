@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 
 // Renders the editor's autosave state in a single, always-visible label so
 // users never wonder whether their work is safe. Three states:
-//   saving           — actively writing to the server
-//   error            — last save failed; clickable to retry
-//   saved (default)  — quiet "All changes saved · X ago", or just
+//   saving:          actively writing to the server
+//   error:           last save failed; clickable to retry
+//   saved (default): quiet "All changes saved · X ago", or just
 //                      "All changes saved" before the timestamp ticks past
 //                      a useful threshold.
 export default function SaveIndicator({ status, lastSavedAt, onRetry }) {
@@ -39,7 +39,7 @@ export default function SaveIndicator({ status, lastSavedAt, onRetry }) {
         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        Save failed — retry
+        Save failed. Retry
       </button>
     )
   }

@@ -28,7 +28,7 @@ function toSnakeCase(str) {
  *
  * Containment: the regex captures can't contain slashes, but '..' is a legal
  * segment and would climb out of UPLOADS_DIR (e.g. into other files under DATA_DIR).
- * Any URL that doesn't resolve to a path inside UPLOADS_DIR is left as-is —
+ * Any URL that doesn't resolve to a path inside UPLOADS_DIR is left as-is;
  * the templater then fails to read it and drops the image placeholder.
  */
 export function resolveImageUrls(value, reportId) {
@@ -88,7 +88,7 @@ export default async function exportRoutes(fastify) {
         where: { id: resolvedTemplateId }
       })
       if (!template) {
-        return reply.status(400).send({ error: 'Template not found. It may have been deleted — please select a new template in the report editor.' })
+        return reply.status(400).send({ error: 'Template not found. It may have been deleted, so please select a new template in the report editor.' })
       }
     } else {
       return reply.status(400).send({ error: 'No template assigned to this report. Please select a template in the report editor.' })

@@ -3,7 +3,7 @@
 #
 # Versioned migrations (prisma migrate deploy) replace the old `prisma db push`
 # diff-on-boot. They apply committed, reviewed migration files in order, so a
-# future destructive change is authored deliberately instead of inferred — no
+# future destructive change is authored deliberately instead of inferred: no
 # crash-loop, no surprise data loss.
 #
 # Transition for EXISTING installs: those databases were created by `db push`
@@ -17,7 +17,7 @@ set -e
 
 if ! npx prisma migrate deploy 2>/tmp/migrate.err; then
   if grep -q "P3005" /tmp/migrate.err; then
-    echo "[db] existing database without migration history — baselining for the migration switch…"
+    echo "[db] existing database without migration history; baselining for the migration switch…"
     # Existing db-push installs already match the current schema (db push ran on
     # every prior boot); this reconcile is an additive no-op for them, and a
     # safety net for any DB slightly behind. It only ever runs once per install.

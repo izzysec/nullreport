@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseFilters, applyFilters } from '../filters.js'
 
-// Characterization tests — pin the CURRENT behavior of the filter pipeline.
+// Characterization tests: pin the CURRENT behavior of the filter pipeline.
 // Includes a couple of documented quirks (empty-arg -> null, capitalize keeps
 // the tail as-is). No source files are modified.
 
@@ -34,7 +34,7 @@ test('applyFilters: upper / lower / title / capitalize', () => {
   assert.equal(applyFilters('hello', [{ name: 'upper', arg: null }]), 'HELLO')
   assert.equal(applyFilters('HELLO', [{ name: 'lower', arg: null }]), 'hello')
   assert.equal(applyFilters('hello world', [{ name: 'title', arg: null }]), 'Hello World')
-  // capitalize only uppercases the first char — it does NOT lowercase the rest
+  // capitalize only uppercases the first char; it does NOT lowercase the rest
   assert.equal(applyFilters('hELLo', [{ name: 'capitalize', arg: null }]), 'HELLo')
 })
 

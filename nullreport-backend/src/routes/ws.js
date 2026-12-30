@@ -1,9 +1,9 @@
 
-// In-memory state (no DB persistence — fresh on restart)
+// In-memory state (no DB persistence, fresh on restart)
 const rooms = new Map()  // reportId → Map<socketId, { ws, user }>
 const locks = new Map()  // reportId → Map<fieldKey, { userId, userName, socketId, lockedAt }>
 
-const LOCK_TTL = 60000 // 60s — locks expire if not refreshed
+const LOCK_TTL = 60000 // 60s: locks expire if not refreshed
 
 let nextSocketId = 1
 
@@ -74,7 +74,7 @@ export { broadcast }
 // Needs @fastify/websocket registered on the server first (src/index.js does
 // this at the root so every route context can accept WebSocket connections).
 export default async function wsRoutes(fastify) {
-  // Lock TTL cleanup — expire locks not refreshed within LOCK_TTL
+  // Lock TTL cleanup: expire locks not refreshed within LOCK_TTL
   const cleanupInterval = setInterval(() => {
     const now = Date.now()
     for (const [reportId, reportLocks] of locks) {
@@ -176,11 +176,11 @@ export default async function wsRoutes(fastify) {
           const existing = reportLocks.get(fieldKey)
           if (existing && existing.socketId !== socketId) return
 
-          // Fresh lock or refresh — update lockedAt either way
+          // Fresh lock or refresh: update lockedAt either way
           const isRefresh = existing && existing.socketId === socketId
           reportLocks.set(fieldKey, { userId: user.id, userName: user.name, socketId, lockedAt: Date.now() })
 
-          // Only broadcast on fresh lock (not refresh — avoids noise)
+          // Only broadcast on fresh lock (not refresh, to avoid noise)
           if (!isRefresh) {
             broadcast(currentReportId, {
               type: 'locked',
