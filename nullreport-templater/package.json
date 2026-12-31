@@ -9,7 +9,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "jszip": "^3.10.1",
-    "node-html-parser": "^7.0.2"
+    "jszip": "^3.10.2",
+    "node-html-parser": "^9.0.23"
   }
 }
